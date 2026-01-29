@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>马年大吉 - 跑马灯抽奖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red-deep: #8B0000;
+            --red-main: #c41e3a;
+            --red-light: #e74c3c;
+            --gold-dark: #B8860B;
+            --gold-main: #FFD700;
+            --gold-light: #FFF8DC;
+            --cream: #FFF5E6;
+            --shadow-gold: rgba(255, 215, 0, 0.4);
+            --dark-bg: #1a0a0a;
+            --accent-purple: #8B008B;
+            --accent-blue: #4169E1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: 
+                url('image/bg-1.jpg') center/cover no-repeat,
+                linear-gradient(135deg, rgba(139, 0, 0, 0.8) 0%, rgba(196, 30, 58, 0.7) 50%, rgba(231, 76, 60, 0.6) 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Noto Serif SC', serif;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 215, 0, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.1) 0%, transparent 20%);
+            pointer-events: none;
+            animation: bgGlow 8s ease-in-out infinite;
+        }
+
+        @keyframes bgGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            max-width: 1920px;
+            max-height: 1080px;
+            position: relative;
+            background: 
+                radial-gradient(ellipse at center, rgba(231, 76, 60, 0.25) 0%, transparent 70%),
+                radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.15) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2vw;
+            border: 3px solid;
+            border-image: linear-gradient(45deg, var(--gold-main), var(--red-main), var(--gold-main)) 1;
+            box-shadow: 
+                0 0 80px rgba(255, 215, 0, 0.5),
+                inset 0 0 50px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+
+
+        .decoration-top {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(2.5rem, 5vw, 6rem);
+            color: var(--gold-main);
+            opacity: 0.9;
+            animation: pulse 3s ease-in-out infinite;
+            text-shadow: 0 0 30px var(--gold-main);
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+            50% { transform: translateX(-50%) scale(1.2); opacity: 1; }
+        }
+
+        .header {
+            margin-top: clamp(15px, 2.5vh, 40px);
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            position: relative;
+            margin-bottom: clamp(10px, 1vh, 20px);
+            padding: clamp(10px, 1vh, 20px) 0;
+        }
+
+        .header::before, .header::after {
+            content: '✨';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: clamp(2rem, 3vw, 4rem);
+            animation: sparkle 2s ease-in-out infinite;
+            text-shadow: 0 0 20px var(--gold-main);
+            z-index: 10;
+        }
+
+        .header::before { left: 15%; }
+        .header::after { right: 15%; animation-delay: 1s; }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+            50% { opacity: 1; transform: translateY(-50%) scale(1.3); }
+        }
+
+        .title {
+            font-family: 'Ma Shan Zheng', cursive;
+            background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-main) 30%, var(--gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: clamp(3rem, 6vw, 7rem);
+            text-shadow: 
+                3px 3px 6px rgba(0,0,0,0.4),
+                0 0 40px var(--shadow-gold);
+            font-weight: 900;
+            letter-spacing: clamp(10px, 2vw, 25px);
+            text-align: center;
+            margin-bottom: 1vh;
+            animation: titleGlow 4s ease-in-out infinite;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+            border-radius: 50%;
+            animation: lineGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes lineGlow {
+            0%, 100% { opacity: 0.5; width: 60%; }
+            50% { opacity: 1; width: 80%; }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.4)); }
+            50% { filter: drop-shadow(3px 3px 10px var(--shadow-gold)); }
+        }
+
+        .subtitle {
+            color: var(--gold-light);
+            font-size: clamp(1.2rem, 2.2vw, 2.5rem);
+            letter-spacing: clamp(4px, 1vw, 12px);
+            opacity: 0.9;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            position: relative;
+            z-index: 10;
+        }
+
+        .subtitle::before, .subtitle::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold-main);
+            opacity: 0.8;
+            font-size: 1.5em;
+            animation: rotate 4s linear infinite;
+        }
+
+        .subtitle::before { left: -50px; }
+        .subtitle::after { right: -50px; }
+
+
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+            gap: clamp(12px, 1.2vw, 30px);
+            width: 100%;
+            max-width: 1200px;
+            /* height: 100%;
+            min-height: 500px;
+            max-height: 70vh; */
+            margin-top: clamp(45px, 1.5vh, 30px);
+            perspective: 1200px;
+            z-index: 5;
+            position: relative;
+            justify-content: center; /* 整体居中 */
+            justify-items: center; /* 每列中的卡片居中 */
+        }
+
+        /* 让第二排的5张卡片相对于第一排的6张卡片居中 */
+        .card:nth-child(7) { grid-column: 2 / span 1;
+            left: -90px;
+         }
+        .card:nth-child(8) { grid-column: 3 / span 1; 
+            left: -90px;
+        }
+        .card:nth-child(9) { grid-column: 4 / span 1; 
+            left: -90px;
+        }
+        .card:nth-child(10) { grid-column: 5 / span 1; 
+            left: -90px;
+        }
+        .card:nth-child(11) { grid-column: 6 / span 1; 
+            left: -90px;
+        }
+
+        .grid-container::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: -25px;
+            right: -25px;
+            bottom: -25px;
+            /* background: 
+                radial-gradient(circle at 20% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 35%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 35%); */
+            border-radius: 25px;
+            z-index: -1;
+            animation: gridGlow 6s ease-in-out infinite;
+        }
+
+        @keyframes gridGlow {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            perspective: 1200px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            aspect-ratio: 558 / 1054; /* 保持卡片图片原始比例 1:1.92 */
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            /* 卡片激活时的金色发光边框渐变效果 
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.2), transparent);*/
+            border-radius: clamp(20px, 2vw, 32px);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: cardGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes cardGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .card.active::before {
+            opacity: 0.8;
+            animation: activeGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes activeGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.9; }
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card.active {
+            transform: scale(1.15);
+            z-index: 100;
+        }
+
+        .card.active .card-back {
+            background: linear-gradient(145deg, var(--gold-light) 0%, var(--gold-main) 100%);
+            box-shadow: 
+                0 0 50px var(--shadow-gold),
+                0 0 100px rgba(255, 215, 0, 0.5),
+                inset 0 0 40px rgba(255, 255, 255, 0.7);
+            border-color: white;
+        }
+
+        .card.active .card-back .icon {
+            transform: scale(1.3);
+            text-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .card.active .card-back .text {
+            color: var(--red-deep);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 98%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: clamp(12px, 1.2vw, 24px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            object-fit: cover;
+        }
+
+        .card-face::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 4px solid;
+            border-image: linear-gradient(145deg, var(--gold-dark), var(--gold-main), var(--gold-dark)) 1;
+            border-radius: clamp(16px, 1.6vw, 28px);
+            pointer-events: none;
+        }
+
+        .card-back {
+            background: url(image/card-b.png) center / contain no-repeat;
+            background-color: #ffd700;
+            color: var(--gold-main);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25), inset 0 0 50px rgba(0, 0, 0, .15);
+            border-radius: clamp(9px, 1.2vw, 9px);
+        }
+
+        .card-back .icon-wrapper {
+            width: clamp(60px, 10vh, 90px);
+            height: clamp(60px, 10vh, 90px);
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.9) 0%, transparent 70%),
+                linear-gradient(145deg, var(--gold-dark), var(--gold-main));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: clamp(12px, 1.5vh, 20px);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .card-back .icon-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+
+        .card-back .icon {
+            font-size: clamp(2.2rem, 4vw, 4.5rem);
+            transition: transform 0.4s ease;
+            z-index: 1;
+        }
+
+        .card-back .text {
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            font-size: clamp(1.3rem, 2.2vw, 2.5rem);
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+            transition: color 0.3s ease;
+            z-index: 1;
+        }
+
+        .card-front {
+            background: url('image/card-f.png') center/contain no-repeat;
+            background-color: transparent; /* 去掉黑色背景 */
+            color: var(--red-deep);
+            transform: rotateY(180deg);
+            border-color: var(--gold-main);
+            border-radius: clamp(12px, 0.2vw, 24px);
+            position: relative;
+        }
+
+        .number-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            background: transparent; /* 去除黑色遮罩 */
+            border-radius: clamp(12px, 1.2vw, 24px);
+        }
+
+        .number-overlay .text {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: clamp(1.8rem, 3.5vw, 3.5rem);
+            font-weight: 900;
+            color: var(--gold-main);
+            /* text-shadow: 
+                3px 3px 0 rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.6); /* 添加金色发光效果 */
+            line-height: 1.2;
+            /* filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.4));*/
+            writing-mode: vertical-rl; /* 竖向排列 */
+            text-orientation: upright;
+            letter-spacing: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .card-front .number-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .card-front .number {
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            font-size: clamp(3.5rem, 6.5vw, 7.5rem);
+            font-weight: 900;
+            background: linear-gradient(123deg, #fffc00 0%, #f7e502 100%);
+            -webkit-background-clip: text;
+            /* -webkit-text-fill-color: transparent; */
+            background-clip: text;
+            line-height: 1;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            animation: numberGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes numberGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .card-front .label {
+            font-size: clamp(1rem, 1.5vw, 1.8rem);
+            color: #ffdf00;
+            margin-top: clamp(8px, 1vh, 15px);
+            letter-spacing: 4px;
+            font-weight: bold;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+            width: 50%;
+            padding: 10px 0;
+        }
+
+        .btn-start {
+            position: relative;
+            width: clamp(240px, 18vw, 360px);
+            height: clamp(100px, 8vh, 130px);
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            font-size: clamp(1.8rem, 3.2vw, 3.6rem);
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+            border: none;
+            border-radius: 50px;
+            color: var(--red-deep);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 
+                0 10px 0 #B8860B,
+                0 12px 30px rgba(0, 0, 0, 0.6),
+                0 0 60px rgba(255, 215, 0, 0.6),
+                inset 0 2px 0 rgba(255, 255, 255, 0.7);
+            transition: all 0.2s ease;
+            overflow: hidden;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.4);
+            animation: buttonGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% { box-shadow: 0 10px 0 #B8860B, 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 215, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
+            50% { box-shadow: 0 10px 0 #B8860B, 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 80px rgba(255, 215, 0, 0.8), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
+        }
+
+        .btn-start::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-start::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 48px;
+            pointer-events: none;
+        }
+
+        .btn-start:hover::before {
+            left: 100%;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 12px 0 #B8860B,
+                0 18px 35px rgba(0, 0, 0, 0.7),
+                0 0 90px rgba(255, 215, 0, 0.8),
+                inset 0 2px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-start:active {
+            transform: translateY(6px);
+            box-shadow: 
+                0 4px 0 #B8860B,
+                0 6px 20px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(255, 215, 0, 0.4),
+                inset 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start:disabled {
+            filter: grayscale(0.8);
+            cursor: not-allowed;
+            transform: none;
+            animation: none;
+        }
+
+        .btn-reset {
+            position: absolute;
+            bottom: clamp(15px, 1.5vh, 30px);
+            right: clamp(15px, 1.5vw, 30px);
+            width: clamp(55px, 4.5vw, 75px);
+            height: clamp(55px, 4.5vw, 75px);
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.9) 0%, transparent 70%),
+                linear-gradient(145deg, var(--gold-main), var(--gold-dark));
+            border: 3px solid var(--gold-light);
+            border-radius: 50%;
+            color: var(--red-deep);
+            font-size: clamp(1.4rem, 2.2vw, 2.6rem);
+            cursor: pointer;
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.4);
+            animation: resetGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes resetGlow {
+            0%, 100% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+        }
+
+
+
+        .btn-reset:hover {
+            transform: rotate(180deg) scale(1.2);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(255, 215, 0, 0.7),
+                inset 0 2px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-flip-all {
+            position: absolute;
+            bottom: clamp(15px, 1.5vh, 30px);
+            left: clamp(15px, 1.5vw, 30px);
+            width: clamp(55px, 4.5vw, 75px);
+            height: clamp(55px, 4.5vw, 75px);
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.9) 0%, transparent 70%),
+                linear-gradient(145deg, var(--gold-main), var(--gold-dark));
+            border: 3px solid var(--gold-light);
+            border-radius: 50%;
+            color: var(--gold-main);
+            font-size: clamp(1.8rem, 3vw, 3rem);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);*/
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .btn-flip-all:hover {
+            transform: scale(1.2);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(255, 0, 0, 0.7),
+                inset 0 2px 0 rgba(255, 255, 255, 0.5);
+            animation: flipAllGlow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes flipAllGlow {
+            0% { transform: scale(1.2); }
+            100% { transform: scale(1.3); }
+        }
+
+        .fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .firework {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            animation: firework-explode 1.5s ease-out forwards;
+            box-shadow: 0 0 20px 5px currentColor;
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: firework-particle 1.2s ease-out forwards;
+            box-shadow: 0 0 10px 2px currentColor;
+        }
+
+        @keyframes firework-explode {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes firework-particle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .corner-decoration {
+            position: absolute;
+            font-size: clamp(1.8rem, 3vw, 3.5rem);
+            color: var(--gold-main);
+            opacity: 0.8;
+            z-index: 3;
+            text-shadow: 0 0 15px var(--gold-main);
+        }
+
+        .corner-decoration.top-left { top: 25px; left: 25px; }
+        .corner-decoration.top-right { top: 25px; right: 25px; }
+        .corner-decoration.bottom-left { bottom: 25px; left: 25px; }
+        .corner-decoration.bottom-right { bottom: 25px; right: 25px; }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotateReverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+        @media (max-width: 1024px) {
+            .grid-container {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(4, minmax(0, 1fr));
+                gap: clamp(10px, 1vw, 18px);
+                max-width: 900px;
+                max-height: 65vh;
+            }
+            
+            .title { font-size: clamp(2.2rem, 4.5vw, 4rem); }
+            .header { margin-top: clamp(10px, 1vh, 20px); }
+            
+            .header::before, .header::after { display: none; }
+            
+            .subtitle::before, .subtitle::after { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-rows: repeat(6, minmax(0, 1fr));
+                gap: clamp(8px, 0.8vw, 12px);
+                max-width: 600px;
+                max-height: 60vh;
+            }
+            
+            .title {
+                font-size: clamp(1.8rem, 4vw, 3.2rem);
+                letter-spacing: clamp(5px, 1vw, 12px);
+            }
+            
+            .subtitle { font-size: clamp(1rem, 1.8vw, 1.5rem); }
+            .header { margin-top: clamp(5px, 0.5vh, 10px); }
+            .controls { bottom: 15px; gap: 10px; }
+            
+            .corner-decoration { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(11, minmax(0, 1fr));
+                gap: clamp(6px, 0.6vw, 10px);
+                max-width: 300px;
+                max-height: 55vh;
+                min-height: 300px;
+            }
+            
+            .title {
+                font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+                margin-bottom: 0.5vh;
+            }
+            
+            .btn-start {
+                width: clamp(140px, 14vw, 200px);
+                height: clamp(45px, 5vh, 55px);
+                font-size: clamp(0.9rem, 1.5vw, 1.5rem);
+            }
+            
+            .btn-reset {
+                width: clamp(50px, 5vw, 60px);
+                height: clamp(50px, 5vh, 60px);
+                font-size: clamp(1.2rem, 1.5vw, 1.5rem);
+            }
+            
+            .btn-flip-all {
+                width: clamp(45px, 4vw, 55px);
+                height: clamp(45px, 4vh, 55px);
+                font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+            }
+            
+            .header { margin-top: 0; padding: 5px 0; }
+            .controls { bottom: 10px; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+<!--    <div class="header">
+        <h1 class="title">马年大吉 · 步步领先</h1>
+        <p class="subtitle">马上有好运 · 马上中大奖</p>
+    </div> -->
+
+    <div class="grid-container" id="cardGrid"></div>
+
+    <div class="controls">
+        <button class="btn-start" id="startBtn">🎰 开始</button>
+    </div>
+
+    <button class="btn-reset" id="resetBtn">🔄</button>
+    
+    <button class="btn-flip-all" id="flipAllBtn" title="翻转所有卡片">❗</button>
+    
+    <div class="fireworks-container" id="fireworksContainer"></div>
+</div>
+
+<script>
+    // Web Audio API 内置音效系统
+    let audioContext = null;
+    let isAudioInitialized = false;
+
+    // 初始化音频上下文（需要在用户交互后调用）
+    function initAudio() {
+        if (isAudioInitialized) return;
+        
+        try {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            isAudioInitialized = true;
+        } catch (e) {
+            console.log('Web Audio API 不支持:', e);
+        }
+    }
+
+    // 生成开始音效（清脆的叮当声）
+    function playStartSound() {
+        if (!audioContext) return;
+        
+        const now = audioContext.currentTime;
+        
+        // 主音
+        const osc1 = audioContext.createOscillator();
+        const gain1 = audioContext.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, now);
+        osc1.frequency.exponentialRampToValueAtTime(1760, now + 0.1);
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc1.connect(gain1);
+        gain1.connect(audioContext.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.3);
+        
+        // 和弦音
+        const osc2 = audioContext.createOscillator();
+        const gain2 = audioContext.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1108, now);
+        gain2.gain.setValueAtTime(0.2, now);
+        gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc2.connect(gain2);
+        gain2.connect(audioContext.destination);
+        osc2.start(now);
+        osc2.stop(now + 0.25);
+    }
+
+    // 生成进行中音效（节拍点击声）
+    function playRunningSound() {
+        if (!audioContext) return;
+        
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+        
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+    }
+
+    // 生成结束音效（胜利音效）
+    function playEndSound() {
+        if (!audioContext) return;
+        
+        const now = audioContext.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        
+        notes.forEach((freq, i) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            
+            gain.gain.setValueAtTime(0, now + i * 0.1);
+            gain.gain.linearRampToValueAtTime(0.25, now + i * 0.1 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.6);
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.7);
+        });
+    }
+
+    const grid = document.getElementById('cardGrid');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const flipAllBtn = document.getElementById('flipAllBtn');
+    const cardCount = 11;
+    let cards = [];
+    let currentIndex = -1;
+    let isRunning = false;
+    let allFlipped = false;
+
+    function getCardText(index) {
+        const texts = [
+            '福禄双全',
+            '马上有福',
+            '年年有余',
+            '醒狮送福',
+            '福气满满',
+            '指定发财',
+            '好柿发生',
+            '马上发财',
+            '平安喜乐',
+            '招财进宝',
+            '诸事顺遂'
+        ];
+        return texts[index];
+    }
+
+    function init() {
+        grid.innerHTML = '';
+        cards = [];
+        
+        for (let i = 0; i < cardCount; i++) {
+            const el = document.createElement('div');
+            el.className = 'card';
+            el.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-face card-back">
+                        <!-- 卡片背面图片 -->
+                    </div>
+                    <div class="card-face card-front">
+                        <!-- 卡片正面图片 -->
+                        <div class="number-overlay">
+                            <span class="text">${getCardText(i)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(el);
+            cards.push(el);
+        }
+    }
+
+    function draw() {
+        if (isRunning) return;
+        isRunning = true;
+        startBtn.disabled = true;
+
+        // 初始化音频并播放开始音效
+        initAudio();
+        playStartSound();
+
+        let speed = 40; 
+        // 随机步数实现随机结果，缩短到约2.5秒
+        let totalSteps = 30 + Math.floor(Math.random() * 15);
+        // 调整最终结果，确保不会停留在第11张卡片
+        let finalResult = Math.floor(Math.random() * 10); // 0-9的随机数，排除第11张
+        let currentStep = 0;
+
+        function run() {
+            if (currentIndex >= 0) {
+                cards[currentIndex].classList.remove('active');
+            }
+
+            // 播放进行中音效（每一步都播放）
+            playRunningSound();
+
+            // 指针正常前进，包括经过第11张卡片
+            currentIndex = (currentIndex + 1) % cardCount;
+            cards[currentIndex].classList.add('active');
+
+            currentStep++;
+
+            if (currentStep > totalSteps - 8) {
+                speed += 20; 
+            } else if (currentStep > totalSteps - 15) {
+                speed += 10;
+            } else if (currentStep > totalSteps - 25) {
+                speed += 5;
+            }
+
+            if (currentStep < totalSteps) {
+                setTimeout(run, speed);
+            } else {
+                // 播放结束音效
+                playEndSound();
+                
+                // 抽奖结束，确保最终结果不是第11张卡片
+                // 如果当前指向第11张卡片（索引10），调整到预定的最终结果
+                if (currentIndex === 10) {
+                    currentIndex = finalResult;
+                    cards[10].classList.remove('active');
+                    cards[currentIndex].classList.add('active');
+                }
+                
+                setTimeout(() => {
+                    cards[currentIndex].classList.add('flipped');
+                    isRunning = false;
+                    startBtn.disabled = false;
+                    launchFireworks(); // 触发烟花庆祝
+                }, 300);
+            }
+        }
+
+        run();
+    }
+
+    function reset() {
+        if (isRunning) return;
+        
+        cards.forEach(card => {
+            card.classList.remove('flipped', 'active');
+        });
+        setTimeout(() => {
+            currentIndex = -1;
+            startBtn.disabled = false;
+            allFlipped = false;
+        }, 300);
+    }
+
+    function flipAllCards() {
+        if (isRunning) return;
+        
+        allFlipped = !allFlipped;
+        
+        if (allFlipped) {
+            // 翻转所有卡片
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('flipped');
+                }, index * 100); // 添加延迟实现逐个翻转效果
+            });
+        } else {
+            // 恢复所有卡片
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.remove('flipped');
+                }, index * 100); // 添加延迟实现逐个恢复效果
+            });
+        }
+    }
+
+    function createFirework(x, y) {
+        const container = document.getElementById('fireworksContainer');
+        const colors = ['#FFD700', '#FF4500', '#FF1493', '#00FF7F', '#00BFFF', '#FF6347', '#FFD700', '#FF69B4', '#7FFF00', '#00CED1'];
+        
+        // 创建主烟花中心
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        firework.style.left = x + 'px';
+        firework.style.top = y + 'px';
+        firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+        firework.style.color = firework.style.background;
+        container.appendChild(firework);
+
+        // 创建粒子
+        const particleCount = 50;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'firework-particle';
+            
+            const angle = (i / particleCount) * 360;
+            const distance = 150 + Math.random() * 150;
+            const tx = Math.cos(angle * Math.PI / 180) * distance;
+            const ty = Math.sin(angle * Math.PI / 180) * distance;
+            
+            particle.style.setProperty('--tx', tx + 'px');
+            particle.style.setProperty('--ty', ty + 'px');
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.color = particle.style.background;
+            particle.style.animationDelay = (Math.random() * 0.15) + 's';
+            
+            container.appendChild(particle);
+            
+            // 清理粒子
+            setTimeout(() => {
+                particle.remove();
+            }, 1400);
+        }
+
+        // 清理主烟花
+        setTimeout(() => {
+            firework.remove();
+        }, 1600);
+    }
+
+    function launchFireworks() {
+        // 连续发射多个烟花
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => {
+                const x = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
+                const y = Math.random() * window.innerHeight * 0.5;
+                createFirework(x, y);
+            }, i * 250);
+        }
+    }
+
+    startBtn.addEventListener('click', () => {
+        initAudio();
+        draw();
+    });
+    resetBtn.addEventListener('click', reset);
+    flipAllBtn.addEventListener('click', flipAllCards);
+
+    // 初始化
+    init();
+</script>
+</body>
+</html>
