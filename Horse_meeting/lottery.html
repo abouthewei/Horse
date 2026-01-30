@@ -197,15 +197,15 @@
 
         .grid-container {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             grid-template-rows: repeat(2, minmax(0, 1fr));
             gap: clamp(12px, 1.2vw, 30px);
-            width: 100%;
+            width: 85%;
             max-width: 1200px;
             /* height: 100%;
             min-height: 500px;
             max-height: 70vh; */
-            margin-top: clamp(45px, 1.5vh, 30px);
+            margin-top: clamp(15px, 1.5vh, 30px);
             perspective: 1200px;
             z-index: 5;
             position: relative;
@@ -213,22 +213,12 @@
             justify-items: center; /* 每列中的卡片居中 */
         }
 
-        /* 让第二排的5张卡片相对于第一排的6张卡片居中 */
-        .card:nth-child(7) { grid-column: 2 / span 1;
-            left: -90px;
-         }
-        .card:nth-child(8) { grid-column: 3 / span 1; 
-            left: -90px;
-        }
-        .card:nth-child(9) { grid-column: 4 / span 1; 
-            left: -90px;
-        }
-        .card:nth-child(10) { grid-column: 5 / span 1; 
-            left: -90px;
-        }
-        .card:nth-child(11) { grid-column: 6 / span 1; 
-            left: -90px;
-        }
+        /* 让第二排的5张卡片居中 */
+        .card:nth-child(6) { grid-column: 1 / span 1; }
+        .card:nth-child(7) { grid-column: 2 / span 1; }
+        .card:nth-child(8) { grid-column: 3 / span 1; }
+        .card:nth-child(9) { grid-column: 4 / span 1; }
+        .card:nth-child(10) { grid-column: 5 / span 1; }
 
         .grid-container::before {
             content: '';
@@ -251,7 +241,7 @@
         }
 
         .card {
-            width: 100%;
+            width: 86%;
             height: 100%;
             perspective: 1200px;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -743,8 +733,8 @@
 
         @media (max-width: 1024px) {
             .grid-container {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                grid-template-rows: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
                 gap: clamp(10px, 1vw, 18px);
                 max-width: 900px;
                 max-height: 65vh;
@@ -760,8 +750,8 @@
 
         @media (max-width: 768px) {
             .grid-container {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                grid-template-rows: repeat(6, minmax(0, 1fr));
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
                 gap: clamp(8px, 0.8vw, 12px);
                 max-width: 600px;
                 max-height: 60vh;
@@ -781,10 +771,10 @@
 
         @media (max-width: 480px) {
             .grid-container {
-                grid-template-columns: 1fr;
-                grid-template-rows: repeat(11, minmax(0, 1fr));
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
                 gap: clamp(6px, 0.6vw, 10px);
-                max-width: 300px;
+                max-width: 320px;
                 max-height: 55vh;
                 min-height: 300px;
             }
@@ -937,7 +927,7 @@
     const startBtn = document.getElementById('startBtn');
     const resetBtn = document.getElementById('resetBtn');
     const flipAllBtn = document.getElementById('flipAllBtn');
-    const cardCount = 11;
+    const cardCount = 10;
     let cards = [];
     let currentIndex = -1;
     let isRunning = false;
@@ -954,8 +944,7 @@
             '好柿发生',
             '马上发财',
             '平安喜乐',
-            '招财进宝',
-            '诸事顺遂'
+            '招财进宝'
         ];
         return texts[index];
     }
@@ -997,8 +986,6 @@
         let speed = 40; 
         // 随机步数实现随机结果，缩短到约2.5秒
         let totalSteps = 30 + Math.floor(Math.random() * 15);
-        // 调整最终结果，确保不会停留在第11张卡片
-        let finalResult = Math.floor(Math.random() * 10); // 0-9的随机数，排除第11张
         let currentStep = 0;
 
         function run() {
@@ -1028,14 +1015,6 @@
             } else {
                 // 播放结束音效
                 playEndSound();
-                
-                // 抽奖结束，确保最终结果不是第11张卡片
-                // 如果当前指向第11张卡片（索引10），调整到预定的最终结果
-                if (currentIndex === 10) {
-                    currentIndex = finalResult;
-                    cards[10].classList.remove('active');
-                    cards[currentIndex].classList.add('active');
-                }
                 
                 setTimeout(() => {
                     cards[currentIndex].classList.add('flipped');
